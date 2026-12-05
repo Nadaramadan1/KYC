@@ -1,2 +1,7 @@
 # Project exclude paths
 /.venv/
+__pycache__/
+*.pyc
+/temp_uploads/
+/.idea/
+*.lnk
