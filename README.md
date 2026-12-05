@@ -26,28 +26,14 @@ py -3.12 -m venv .venv
 
 The dependency check should print `No broken requirements found`.
 
-## 4. Check the required files
 
-| Path | Required files |
-|---|---|
-| `models/` | `face_detection_yunet_2023mar.onnx`, `face_recognition_sface_2021dec.onnx`, `face_landmarker.task` |
-| `models/PP-OCRv5_mobile_det/` | `inference.json`, `inference.pdiparams`, `inference.yml` |
-| `models/arabic_PP-OCRv5_mobile_rec/` | `inference.json`, `inference.pdiparams`, `inference.yml` |
-| `samples/` | `id_card.png`, `selfie.mp4` |
-
-## 5. Run the project
+## ٤. Run the project
 
 The full pipeline runs Arabic OCR, compares the ID portrait with the selfie
 video, and reports head movement.
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
-```
-
-To run only Arabic OCR:
-
-```powershell
-.\.venv\Scripts\python.exe kyc\id_ocr.py samples\id_card.png
 ```
 
 If you use an IDE, select `.venv\Scripts\python.exe` as the project interpreter.
