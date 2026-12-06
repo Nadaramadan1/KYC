@@ -11,21 +11,20 @@ def load_face_recognizer(model_path: Path):
     return cv2.FaceRecognizerSF.create(str(model_path), "")
 
 
+def face_embedding(recognizer, image, face):
+    aligned = recognizer.alignCrop(image, face)
+    return recognizer.feature(aligned).copy()
+
+
+def cosine_similarity(recognizer, first, second):
+    return float(recognizer.match(first, second, cv2.FaceRecognizerSF_FR_COSINE))
+
+
 def compare_faces(recognizer, id_image, id_face, video_frame, video_face):
-    # Use YuNet's landmarks to align each face before extracting its embedding.
-    aligned_id = recognizer.alignCrop(id_image, id_face)
-    aligned_video = recognizer.alignCrop(video_frame, video_face)
+    reference = face_embedding(recognizer, id_image, id_face)
+    candidate = face_embedding(recognizer, video_frame, video_face)
+    return cosine_similarity(recognizer, reference, candidate)
 
-    id_embedding = recognizer.feature(aligned_id)
-    video_embedding = recognizer.feature(aligned_video)
-
-    return float(
-        recognizer.match(
-            id_embedding,
-            video_embedding,
-            cv2.FaceRecognizerSF_FR_COSINE,
-        )
-    )
 
 def facenet_input(aligned_face):
     """Convert a YuNet-aligned BGR crop to a standardized RGB NCHW tensor."""
