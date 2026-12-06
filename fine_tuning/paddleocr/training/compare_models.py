@@ -55,7 +55,7 @@ def main():
         if missing:
             parser.error(f"{label} export at {model} is missing {', '.join(missing)}.")
 
-    examples = read_test_examples(args.dataset)
+    examples = read_test_examples(args.synthetic)
     total = len(examples)
     characters = sum(len(expected) for _, expected in examples)
     if not characters:
