@@ -1,41 +1,110 @@
-# KYC Prototype — Windows Setup
+# VeriTrust | End-to-End E-KYC & Identity Verification Engine
 
-## 1. Install Python
+**VeriTrust** is an AI-powered Electronic Know Your Customer (E-KYC) web application that automates identity verification through active 3D head-pose liveness detection, Arabic/English document OCR, logical date consistency validation, 1:1 biometric face matching, and a human-in-the-loop compliance review queue.
 
-Install **Python 3.12 for Windows (64-bit)** from [python.org](https://www.python.org/downloads/windows/). Then open PowerShell and verify the version:
+**Live Demo:** [VeriTrust on Hugging Face Spaces](https://nadaramadan10-veritrust-ekyc.hf.space)
 
-```powershell
-py -3.12 --version
+---
+
+## Key Features
+
+- **Active 3D Head-Pose Liveness Detection:** Real-time interactive challenge-response (`Center → Right → Left`) measuring 3D yaw angles and enforcing a minimum $20^\circ$ rotation range alongside temporal face consistency checks across frames to prevent replay and identity-swap attacks.
+- **Egyptian National ID OCR & Preprocessing:** Custom image preprocessing pipeline (bicubic upscaling, LAB-space CLAHE contrast enhancement, and gentle unsharp masking) designed to suppress security guilloche background patterns before running PaddleOCR (`PP-OCRv5`).
+- **Domain-Specific Post-Processing & Date Consistency:** Normalizes Eastern Arabic numerals (`٠-٩`), filters decorative emblem/barcode artifacts, corrects common Arabic character confusions, and validates calendar bounds and document expiration dates.
+- **1:1 Biometric Face Verification:** Detects and aligns facial landmarks using **YuNet** and extracts 128-D embeddings via **SFace** to compute cosine similarity between the ID portrait and the live selfie against a configurable decision threshold.
+- **Risk-Based Decision Engine & Compliance Queue:** Automatically routes sessions into `VERIFIED`, `HUMAN_REVIEW` (gray-zone similarity or low-confidence fields), or `REJECTED`, complete with a live analyst review queue and downloadable JSON audit reports.
+
+---
+
+## System Architecture & Pipeline
+
+```text
+[User Browser (WebRTC Camera / ID Upload)]
+                    │
+                    ▼
+        ┌───────────────────────┐
+        │   FastAPI Backend     │
+        └───────────┬───────────┘
+                    │
+    ┌───────────────┼────────────────┬────────────────────┐
+    ▼               ▼                ▼                    ▼
+[3D Liveness]   [ID Preprocessing] [1:1 Face Match]   [Temporal Check]
+ MediaPipe       CLAHE + Sharpen    YuNet + SFace      SFace Across
+ FaceLandmarker  + PaddleOCR v5     Cosine Similarity  Liveness Frames
+    │               │                │                    │
+    └───────────────┴────────────────┴────────────────────┘
+                                     │
+                                     ▼
+                    ┌────────────────────────────────┐
+                    │   Policy & Consistency Engine  │
+                    └──────┬─────────────────┬───────┘
+                           ▼                 ▼
+                    [Auto Decision]   [Compliance Queue]
+                 (Verified/Rejected)  (Human-in-the-Loop)
 ```
 
-## 2. Create the virtual environment
+---
 
-Open PowerShell in the KYC folder that contains `main.py`. Create a local `.venv` on Windows. If your project copy includes a `.venv` from macOS, rename that folder before running these commands.
+## Tech Stack
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend & Serving** | Python 3.12, FastAPI, Uvicorn, Gradio (Hugging Face Wrapper), Pydantic |
+| **Computer Vision & Biometrics** | OpenCV DNN (`YuNet` Face Detector, `SFace` Face Recognizer), MediaPipe `FaceLandmarker` |
+| **Document OCR** | PaddlePaddle, PaddleOCR (`PP-OCRv5_mobile_det`, `arabic_PP-OCRv5_mobile_rec`) |
+| **Frontend & Visualization** | HTML5, Tailwind CSS, Vanilla JavaScript (WebRTC), Chart.js |
+
+---
+
+## Project Structure
+
+```text
+veritrust-ekyc/
+├── app.py                  # Hugging Face Spaces entrypoint mounting FastAPI
+├── web_app.py              # Core FastAPI server, CV/OCR pipelines, and decision engine
+├── requirements.txt        # Python dependencies
+├── kyc/
+│   ├── faces.py            # YuNet face detection wrapper
+│   ├── face_match.py       # SFace embedding extraction & cosine similarity
+│   └── id_ocr.py           # PaddleOCR engine initialization & inference
+├── models/                 # Pretrained ONNX & MediaPipe task weights
+├── templates/
+│   └── index.html          # Multi-step E-KYC wizard & Compliance Review UI
+└── static/
+    ├── css/style.css       # Enterprise UI styling
+    └── js/app.js           # Real-time webcam pose tracking & report rendering
 ```
 
-## 3. Install dependencies
+---
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install "numpy==2.3.5" "pandas==3.1.2" "opencv-contrib-python==4.10.0.84" "mediapipe==1.3.0" "paddlepaddle==3.3.1" "paddleocr==3.8.0" "paddlex==3.8.0"
-.\.venv\Scripts\python.exe -m pip check
-```
+## Local Installation & Setup
 
-The dependency check should print `No broken requirements found`.
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/Nadaramadan10/veritrust-ekyc.git](https://github.com/Nadaramadan10/veritrust-ekyc.git)
+   cd veritrust-ekyc
+   ```
 
+2. **Create a virtual environment and install dependencies:**
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-## ٤. Run the project
+3. **Run the FastAPI server locally:**
+   ```bash
+   uvicorn web_app:app --host 127.0.0.1 --port 8000 --reload
+   ```
 
-The full pipeline runs Arabic OCR, compares the ID portrait with the selfie
-video, and reports head movement.
+4. Open `http://127.0.0.1:8000` in your browser.
 
-```powershell
-.\.venv\Scripts\python.exe main.py
-```
+---
 
-If you use an IDE, select `.venv\Scripts\python.exe` as the project interpreter.
-The commands above use that interpreter directly, so virtual environment
-activation is optional.
+## Decision Policy Rules
+
+| Outcome | Trigger Conditions |
+| :--- | :--- |
+| **VERIFIED** | Liveness yaw range $\ge 20^\circ$, temporal face similarity $\ge 0.35$, no date/schema errors, and 1:1 face similarity $\ge \text{Threshold}$ (default `45%`). |
+| **HUMAN_REVIEW** | Liveness passed, but 1:1 face similarity falls in the gray zone ($\text{Threshold} - 12\% \le \text{Sim} < \text{Threshold}$) or an OCR field triggers a low-confidence warning. |
+| **REJECTED** | Insufficient head rotation ($< 20^\circ$), identity swap detected across liveness frames ($< 0.35$), face count mismatch, or face similarity below $\text{Threshold} - 12\%$. |
