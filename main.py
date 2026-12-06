@@ -1,4 +1,5 @@
 from pathlib import Path
+from kyc.model_paths import FACE_DETECTOR, FACE_RECOGNIZER, FACE_LANDMARKER
 from kyc.inputs import load_id_image, read_first_video_frame
 from kyc.face_detection import detect_faces, load_face_detector
 from kyc.face_match import compare_faces, load_face_recognizer
@@ -21,9 +22,7 @@ def main():
     print(f"First video frame shape: {first_frame.shape}")
     print(f"Reported video FPS: {fps:.2f}")
 
-    yunet_path = PROJECT_DIR / "models" / "face" / "face_detection_yunet_2023mar.onnx"
-    detector = load_face_detector(yunet_path)
-
+    detector = load_face_detector(FACE_DETECTOR)
     id_faces = detect_faces(detector, id_image)
     video_faces = detect_faces(detector, first_frame)
 
@@ -41,8 +40,7 @@ def main():
         print("Face match | UNCERTAIN | Expected exactly one face in each input.")
         return
 
-    sface_path = PROJECT_DIR / "models" / "face" / "fine_tuned_sface.onnx"
-    recognizer = load_face_recognizer(sface_path)
+    recognizer = load_face_recognizer(FACE_RECOGNIZER)
 
     similarity = compare_faces(
         recognizer,
@@ -55,7 +53,7 @@ def main():
     print("Identity consistency | Comparing later frames with the first frame")
     inspect_identity(detector, recognizer, VIDEO_PATH, first_frame, video_faces[0])
     print("Head movement | Relative to the first usable face pose")
-    inspect_head_movement(VIDEO_PATH, PROJECT_DIR / "models" / "liveness" / "face_landmarker.task")
+    inspect_head_movement(VIDEO_PATH, FACE_LANDMARKER)
 
 
 if __name__ == "__main__":
