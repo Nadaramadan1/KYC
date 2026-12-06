@@ -1,6 +1,10 @@
+from math import isfinite
+
 import cv2
+
 from kyc.face_match import compare_faces
-from kyc.faces import detect_faces
+from kyc.face_detection import detect_faces
+
 
 def inspect_identity(detector, recognizer, video_path, reference_frame, reference_face):
     video = cv2.VideoCapture(str(video_path))
@@ -10,7 +14,7 @@ def inspect_identity(detector, recognizer, video_path, reference_frame, referenc
             raise ValueError(f"Could not open video: {video_path}")
 
         fps = video.get(cv2.CAP_PROP_FPS)
-        if fps <= 0:
+        if not isfinite(fps) or fps <= 0:
             raise ValueError(f"Could not read video FPS: {video_path}")
 
         # Inspect roughly two frames per second.

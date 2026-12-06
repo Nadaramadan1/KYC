@@ -1,2 +1,19 @@
-# Project exclude paths
+# Local environment and editor files
 /.venv/
+.idea/
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Generated OCR datasets
+/fine_tuning/paddleocr/synthetic/generated_cards/
+/fine_tuning/paddleocr/synthetic/text_crops/
+
+# Local face dataset and Colab upload bundle
+/fine_tuning/sface/dataset/
+/fine_tuning/sface/face_recognizer_colab_file.zip
+
+# PaddleOCR training checkout and intermediate outputs
+/fine_tuning/paddleocr/training/PaddleOCR/
+/fine_tuning/paddleocr/training/models_training/

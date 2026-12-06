@@ -1,11 +1,10 @@
 import argparse
 from pathlib import Path
-
 from paddleocr import PaddleOCR
 
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
-MODELS_DIR = PROJECT_DIR / "models"
+MODELS_DIR = PROJECT_DIR / "models" / "ocr"
 
 DETECTOR_NAME = "PP-OCRv5_mobile_det"
 RECOGNIZER_NAME = "arabic_PP-OCRv5_mobile_rec"
@@ -16,7 +15,7 @@ def extract_id_text(image_path: Path) -> list[tuple[str, float]]:
         raise FileNotFoundError(f"ID image not found: {image_path}")
 
     detector_dir = MODELS_DIR / DETECTOR_NAME
-    recognizer_dir = MODELS_DIR / RECOGNIZER_NAME
+    recognizer_dir = MODELS_DIR / "fine_tuned_paddleocr" / "inference"
 
     for model_dir in (detector_dir, recognizer_dir):
         for filename in ("inference.json", "inference.pdiparams", "inference.yml"):
@@ -46,13 +45,7 @@ def extract_id_text(image_path: Path) -> list[tuple[str, float]]:
     return lines
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Read Arabic text from an ID photo.")
-    parser.add_argument("image", type=Path, help="Path to a synthetic ID photo")
-    args = parser.parse_args()
-
-    lines = extract_id_text(args.image)
-
+def print_id_text(lines: list[tuple[str, float]]) -> None:
     print("ID OCR | Recognized text")
     if not lines:
         print("  No text recognized.")
@@ -60,6 +53,14 @@ def main() -> None:
 
     for text, confidence in lines:
         print(f"  [{confidence:.3f}] {text}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Read Arabic text from an ID photo.")
+    parser.add_argument("image", type=Path, help="Path to a synthetic ID photo")
+    args = parser.parse_args()
+
+    print_id_text(extract_id_text(args.image))
 
 
 if __name__ == "__main__":
