@@ -3,527 +3,325 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VeriTrust | Enterprise E-KYC & Identity Verification</title>
+    <title>VeriTrust | Enterprise Identity Verification</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@500;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f4f7fb; color: #0f172a; }
-        .arabic-text { font-family: 'Cairo', sans-serif; }
-        .glass-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05); }
-        .scan-line {
-            position: absolute; left: 0; right: 0; height: 3px;
-            background: linear-gradient(90deg, transparent, #10b981, transparent);
-            box-shadow: 0 0 12px #10b981;
-            animation: scan 2s linear infinite;
-        }
-        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Top Banking Navigation Bar -->
-    <header class="bg-[#0B192C] text-white border-b border-slate-800 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <!-- Top Navigation Bar -->
+    <header class="app-header sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-950 text-lg">V</div>
-                <div>
-                    <span class="font-bold text-lg tracking-tight">VeriTrust</span>
-                    <span class="text-xs text-emerald-400 font-medium ml-2 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">E-KYC Engine v2.4</span>
+                <div class="brand-mark">V</div>
+                <div class="flex items-center gap-2.5">
+                    <span class="font-bold text-lg tracking-tight text-white">VeriTrust</span>
+                    <span class="brand-tag">E-KYC Engine</span>
                 </div>
             </div>
 
-            <nav class="flex items-center gap-2">
-                <button onclick="switchTab('verify')" id="tab-btn-verify" class="px-4 py-2 rounded-lg text-sm font-medium bg-emerald-500 text-slate-950 transition">
-                    1. Identity Verification
-                </button>
-                <button onclick="switchTab('review')" id="tab-btn-review" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition flex items-center gap-2">
-                    2. Compliance Review
-                    <span id="review-badge" class="bg-amber-500 text-slate-950 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
-                </button>
-                <button onclick="switchTab('metrics')" id="tab-btn-metrics" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition">
-                    3. Evaluation & Privacy
+            <nav class="flex items-center gap-2 text-xs sm:text-sm">
+                <button id="nav-verify" class="nav-btn nav-btn-active">Verification</button>
+                <button id="nav-review" class="nav-btn flex items-center gap-2">
+                    Compliance Review
+                    <span id="review-badge" class="badge-counter">0</span>
                 </button>
             </nav>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8">
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col items-center justify-center px-4 py-8">
 
-        <!-- VIEW 1: VERIFICATION PORTAL -->
-        <section id="view-verify" class="space-y-6">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-2xl font-bold text-slate-900">Digital Customer Onboarding</h1>
-                    <p class="text-sm text-slate-500">Multi-stage document OCR, 1:1 biometric verification, and active 3D head-pose liveness detection.</p>
+        <!-- TAB 1: GUIDED VERIFICATION FLOW -->
+        <section id="tab-verify" class="w-full max-w-2xl space-y-6">
+
+            <!-- Progress Stepper -->
+            <div id="wizard-stepper" class="hidden stepper-bar">
+                <div id="step-ind-1" class="step-item step-active">
+                    <span class="step-circle">1</span>
+                    <span>Liveness</span>
                 </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="runVerification(true)" class="px-4 py-2.5 rounded-lg bg-[#0B192C] hover:bg-slate-800 text-white text-sm font-medium shadow-sm transition flex items-center gap-2">
-                        <span>⚡ Run Built-In Sample Dataset</span>
+                <div class="step-line"></div>
+                <div id="step-ind-2" class="step-item">
+                    <span class="step-circle">2</span>
+                    <span>Front ID</span>
+                </div>
+                <div class="step-line"></div>
+                <div id="step-ind-3" class="step-item">
+                    <span class="step-circle">3</span>
+                    <span>Back ID</span>
+                </div>
+                <div class="step-line"></div>
+                <div id="step-ind-4" class="step-item">
+                    <span class="step-circle">4</span>
+                    <span>Report</span>
+                </div>
+            </div>
+
+            <!-- STEP 0: START SCREEN -->
+            <div id="screen-start" class="surface-card p-8 sm:p-10 text-center space-y-7">
+                <div class="hero-icon">
+                    <svg class="w-9 h-9 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                    </svg>
+                </div>
+
+                <div class="space-y-2">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Verify Your Identity</h1>
+                    <p class="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+                        Complete a three-step biometric and document check: active 3D head-pose liveness followed by Front and Back ID capture.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 text-xs text-slate-600 max-w-md mx-auto">
+                    <div class="mini-feature-card">
+                        <div class="font-bold text-slate-900">01. Liveness</div>
+                        <div class="text-[11px] text-slate-400">3D Head Pose</div>
+                    </div>
+                    <div class="mini-feature-card">
+                        <div class="font-bold text-slate-900">02. Front ID</div>
+                        <div class="text-[11px] text-slate-400">Portrait &amp; Fields</div>
+                    </div>
+                    <div class="mini-feature-card">
+                        <div class="font-bold text-slate-900">03. Back ID</div>
+                        <div class="text-[11px] text-slate-400">Dates &amp; Validity</div>
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <button id="btn-start-verify" class="btn-primary-lg">
+                        Start Verification
                     </button>
                 </div>
-            </div>
 
-            <!-- Input & Security Policy Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- ID Document Upload -->
-                <div class="glass-card rounded-xl p-5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Step 01</span>
-                        <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Synthetic ID Only</span>
-                    </div>
-                    <h3 class="font-semibold text-slate-800">Identity Document Image</h3>
-                    <label class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer transition bg-slate-50/50">
-                        <span class="text-2xl mb-1">🪪</span>
-                        <span id="id-file-label" class="text-sm font-medium text-slate-700">Click to select ID image (.png, .jpg)</span>
-                        <span class="text-xs text-slate-400 mt-1">Supports Arabic & English ID cards</span>
-                        <input type="file" id="id-input" accept="image/*" class="hidden" onchange="updateFileLabel('id-input', 'id-file-label')" />
-                    </label>
-                </div>
-
-                <!-- Selfie Video Upload -->
-                <div class="glass-card rounded-xl p-5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Step 02</span>
-                        <span class="text-xs font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded">Active Liveness</span>
-                    </div>
-                    <h3 class="font-semibold text-slate-800">Selfie Liveness Video</h3>
-                    <label class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer transition bg-slate-50/50">
-                        <span class="text-2xl mb-1">🎥</span>
-                        <span id="video-file-label" class="text-sm font-medium text-slate-700">Click to select selfie video (.mp4)</span>
-                        <span class="text-xs text-slate-400 mt-1">Requires natural left/right head turn</span>
-                        <input type="file" id="video-input" accept="video/*" class="hidden" onchange="updateFileLabel('video-input', 'video-file-label')" />
-                    </label>
-                </div>
-
-                <!-- Security Threshold & Execute -->
-                <div class="glass-card rounded-xl p-5 flex flex-col justify-between space-y-4">
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Step 03</span>
-                            <span class="text-xs font-medium text-slate-600">Risk Policy</span>
-                        </div>
-                        <h3 class="font-semibold text-slate-800">Biometric Match Threshold</h3>
-                        <div class="pt-1">
-                            <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
-                                <span>Lenient (0.45)</span>
-                                <span id="threshold-display" class="text-emerald-700 font-bold">0.65 (65%)</span>
-                                <span>Strict (0.85)</span>
-                            </div>
-                            <input type="range" id="threshold-slider" min="0.45" max="0.85" step="0.05" value="0.65"
-                                class="w-full accent-emerald-600 cursor-pointer"
-                                oninput="document.getElementById('threshold-display').innerText = `${this.value} (${Math.round(this.value*100)}%)`" />
-                        </div>
-                    </div>
-
-                    <button onclick="runVerification(false)" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
-                        Verify Uploaded Identity
-                    </button>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-center gap-3 text-xs text-slate-500">
+                    <span>Biometric Match Threshold:</span>
+                    <input type="range" id="threshold-slider" min="0.30" max="0.75" step="0.05" value="0.45" class="range-input" />
+                    <span id="threshold-label" class="font-mono font-bold text-emerald-700">45%</span>
                 </div>
             </div>
 
-            <!-- Loading State -->
-            <div id="loading-panel" class="hidden glass-card rounded-xl p-10 text-center space-y-3 relative overflow-hidden">
-                <div class="scan-line"></div>
-                <div class="text-lg font-semibold text-slate-800">Running Biometric & Document Pipelines...</div>
-                <p class="text-xs text-slate-500">Executing PaddleOCR, YuNet Face Detector, SFace Embeddings, and MediaPipe 3D Landmarker</p>
-            </div>
-
-            <!-- Verification Results Dashboard -->
-            <div id="results-panel" class="hidden space-y-6">
-                <!-- Decision Banner -->
-                <div id="decision-banner" class="rounded-xl p-5 border flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <!-- STEP 1: INTERACTIVE LIVE LIVENESS -->
+            <div id="screen-liveness" class="hidden surface-card p-6 sm:p-8 space-y-5">
+                <div class="flex items-center justify-between">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span id="case-id-badge" class="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-white/80 text-slate-700"></span>
-                            <span class="text-xs uppercase tracking-wider font-semibold opacity-75">Automated Policy Decision</span>
-                        </div>
-                        <h2 id="decision-title" class="text-xl font-bold mt-1"></h2>
-                        <p id="decision-reason" class="text-sm mt-1 opacity-90"></p>
+                        <h2 class="text-xl font-extrabold text-slate-900">Active 3D Liveness Check</h2>
+                        <p class="text-xs text-slate-500">Follow each prompt; the system waits until each movement is verified.</p>
                     </div>
-                    <button onclick="downloadJsonReport()" class="px-4 py-2 rounded-lg bg-white/90 hover:bg-white text-slate-800 text-xs font-semibold shadow-sm border border-slate-200 shrink-0">
-                        ⬇ Export Audit JSON
-                    </button>
+                    <button id="btn-cancel-live" class="btn-ghost-danger">Cancel</button>
                 </div>
 
-                <!-- 3 Independent Component KPI Cards -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Component 1: Biometric Face Comparison -->
-                    <div class="glass-card rounded-xl p-5 space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <h3 class="font-semibold text-slate-800 text-sm">1. Face Verification (1:1)</h3>
-                            <span id="face-sim-badge" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-3 text-center">
-                            <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                                <img id="crop-id-img" class="w-24 h-24 object-cover rounded-md mx-auto border border-slate-300" />
-                                <div class="text-xs font-medium text-slate-700 mt-2">ID Portrait</div>
-                                <div id="id-det-score" class="text-[11px] text-slate-400"></div>
-                            </div>
-                            <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                                <img id="crop-selfie-img" class="w-24 h-24 object-cover rounded-md mx-auto border border-slate-300" />
-                                <div class="text-xs font-medium text-slate-700 mt-2">Selfie Frame</div>
-                                <div id="selfie-det-score" class="text-[11px] text-slate-400"></div>
-                            </div>
-                        </div>
-                        <div class="text-xs text-slate-500 flex justify-between pt-1">
-                            <span>SFace Cosine Similarity</span>
-                            <span id="face-sim-detail" class="font-semibold text-slate-800"></span>
-                        </div>
-                    </div>
+                <div class="grid grid-cols-3 gap-2.5 text-center text-xs font-bold">
+                    <div id="pose-pill-1" class="pose-pill pose-pill-active">1. Look Center</div>
+                    <div id="pose-pill-2" class="pose-pill">2. Turn Right</div>
+                    <div id="pose-pill-3" class="pose-pill">3. Turn Left</div>
+                </div>
 
-                    <!-- Component 2: Liveness Detection -->
-                    <div class="glass-card rounded-xl p-5 space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <h3 class="font-semibold text-slate-800 text-sm">2. Active Liveness (3D Pose)</h3>
-                            <span id="liveness-badge" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
-                        </div>
-                        <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                            <div>
-                                <div class="text-[11px] text-slate-400">Max Left</div>
-                                <div id="yaw-left" class="text-sm font-bold text-slate-800"></div>
-                            </div>
-                            <div>
-                                <div class="text-[11px] text-slate-400">Total Range</div>
-                                <div id="yaw-range" class="text-sm font-bold text-emerald-700"></div>
-                            </div>
-                            <div>
-                                <div class="text-[11px] text-slate-400">Max Right</div>
-                                <div id="yaw-right" class="text-sm font-bold text-slate-800"></div>
-                            </div>
-                        </div>
-                        <div class="h-32">
-                            <canvas id="livenessChart"></canvas>
-                        </div>
-                    </div>
-
-                    <!-- Component 3: OCR & Field Validation -->
-                    <div class="glass-card rounded-xl p-5 space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <h3 class="font-semibold text-slate-800 text-sm">3. Document OCR & Validation</h3>
-                            <span id="ocr-conf-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700"></span>
-                        </div>
-                        <div id="ocr-lines-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                <div class="viewport-box h-80 sm:h-96">
+                    <video id="liveness-video" autoplay muted playsinline class="w-full h-full object-cover mirror-video"></video>
+                    <div class="overlay-center">
+                        <div id="oval-ring" class="oval-frame pulse-oval"></div>
+                        <div id="live-banner-msg" class="live-pill-banner">Initializing camera...</div>
                     </div>
                 </div>
 
-                <!-- Identity Consistency Timeline Chart -->
-                <div class="glass-card rounded-xl p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <div>
-                            <h3 class="font-semibold text-slate-800 text-sm">Temporal Identity Consistency Across Video Frames</h3>
-                            <p class="text-xs text-slate-500">Verifies that the same individual remains in front of the camera throughout the recording</p>
-                        </div>
+                <div class="status-footer">
+                    <span id="live-hint" class="font-medium text-slate-600">Position your face inside the oval frame</span>
+                    <span id="live-yaw-badge" class="yaw-tag">Yaw: --°</span>
+                </div>
+
+                <div class="text-center pt-1">
+                    <label class="text-[11px] text-slate-400 hover:text-slate-600 underline cursor-pointer">
+                        No webcam available? Upload a recorded selfie video instead
+                        <input type="file" id="fallback-video-file" accept="video/*" class="hidden" />
+                    </label>
+                </div>
+            </div>
+
+            <!-- STEP 2: FRONT ID CAPTURE -->
+            <div id="screen-front" class="hidden surface-card p-6 sm:p-8 space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="status-chip chip-emerald">Liveness Verified</span>
+                        <h2 class="text-xl font-extrabold text-slate-900 mt-1">Front of ID Document</h2>
                     </div>
-                    <div class="h-44">
-                        <canvas id="consistencyChart"></canvas>
+                    <button id="btn-cancel-front" class="btn-ghost-danger">Cancel</button>
+                </div>
+
+                <div class="viewport-box h-72">
+                    <video id="front-video" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
+                    <div id="front-guide" class="overlay-center hidden">
+                        <div class="doc-frame"></div>
+                    </div>
+                    <img id="front-img-preview" alt="Front ID Preview" class="w-full h-full object-contain hidden" />
+                    <div id="front-empty-state" class="text-center text-slate-400 space-y-1.5 p-4">
+                        <div class="text-sm font-semibold text-slate-300">Front Side Required</div>
+                        <div class="text-xs">Capture using your camera or upload a clear photo showing portrait and text</div>
                     </div>
                 </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btn-cam-front" class="btn-dark">Open Camera</button>
+                    <label class="btn-secondary text-center cursor-pointer">
+                        Upload Photo
+                        <input type="file" id="file-front" accept="image/*" class="hidden" />
+                    </label>
+                </div>
+
+                <button id="btn-to-back" disabled class="btn-primary-full">
+                    Continue to Back of ID
+                </button>
+            </div>
+
+            <!-- STEP 3: BACK ID CAPTURE -->
+            <div id="screen-back" class="hidden surface-card p-6 sm:p-8 space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="status-chip chip-blue">Front ID Saved</span>
+                        <h2 class="text-xl font-extrabold text-slate-900 mt-1">Back of ID Document</h2>
+                    </div>
+                    <button id="btn-cancel-back" class="btn-ghost-danger">Cancel</button>
+                </div>
+
+                <div class="viewport-box h-72">
+                    <video id="back-video" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
+                    <div id="back-guide" class="overlay-center hidden">
+                        <div class="doc-frame"></div>
+                    </div>
+                    <img id="back-img-preview" alt="Back ID Preview" class="w-full h-full object-contain hidden" />
+                    <div id="back-empty-state" class="text-center text-slate-400 space-y-1.5 p-4">
+                        <div class="text-sm font-semibold text-slate-300">Back Side (Issue &amp; Expiry Dates)</div>
+                        <div class="text-xs">Capture or upload the back side for logical date validation</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btn-cam-back" class="btn-dark">Open Camera</button>
+                    <label class="btn-secondary text-center cursor-pointer">
+                        Upload Photo
+                        <input type="file" id="file-back" accept="image/*" class="hidden" />
+                    </label>
+                </div>
+
+                <button id="btn-submit-verify" class="btn-primary-full">
+                    Complete Verification
+                </button>
+            </div>
+
+            <!-- LOADING SCREEN -->
+            <div id="screen-loading" class="hidden surface-card p-12 text-center space-y-4">
+                <div class="spinner"></div>
+                <h3 class="text-lg font-extrabold text-slate-900">Verifying Identity &amp; Document...</h3>
+                <p class="text-xs text-slate-500">Running OCR extraction, schema validation, and 1:1 biometric embedding comparison</p>
+            </div>
+
+            <!-- STEP 4: FINAL REPORT -->
+            <div id="screen-results" class="hidden space-y-5">
+                <div id="res-banner" class="decision-banner">
+                    <div class="space-y-1">
+                        <span id="res-case-id" class="case-id-pill"></span>
+                        <h2 id="res-title" class="text-xl font-extrabold"></h2>
+                        <p id="res-reason" class="text-xs opacity-90"></p>
+                    </div>
+                    <button id="btn-download-json" class="btn-export">Export Audit JSON</button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Module 1: OCR -->
+                    <div class="surface-card p-5 space-y-3">
+                        <div class="module-header">
+                            <h3>1. Document OCR Extraction</h3>
+                            <span id="res-ocr-conf" class="metric-pill"></span>
+                        </div>
+                        <div id="res-ocr-lines" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- Module 2: Data Validation -->
+                    <div class="surface-card p-5 space-y-3">
+                        <div class="module-header">
+                            <h3>2. Data &amp; Date Consistency</h3>
+                            <span id="res-val-badge" class="metric-pill"></span>
+                        </div>
+                        <div class="text-xs space-y-2.5">
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                <span class="text-slate-500">Detected Dates:</span>
+                                <span id="res-dates" class="font-mono font-bold text-slate-800 ml-1"></span>
+                            </div>
+                            <ul id="res-val-issues" class="list-disc pl-4 space-y-1 text-slate-600"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Module 3: Face Match -->
+                    <div class="surface-card p-5 space-y-3">
+                        <div class="module-header">
+                            <h3>3. Biometric Face Match (1:1)</h3>
+                            <span id="res-face-badge" class="metric-pill"></span>
+                        </div>
+                        <div class="flex items-center justify-around py-2">
+                            <div class="text-center">
+                                <img id="res-id-crop" alt="ID Face" class="face-thumb" />
+                                <span class="text-[11px] font-semibold text-slate-500 mt-1 block">ID Portrait</span>
+                            </div>
+                            <div class="text-center">
+                                <div id="res-sim-pct" class="text-2xl font-extrabold text-slate-900 font-mono"></div>
+                                <div id="res-sim-thresh" class="text-[11px] text-slate-400"></div>
+                            </div>
+                            <div class="text-center">
+                                <img id="res-selfie-crop" alt="Live Selfie" class="face-thumb" />
+                                <span class="text-[11px] font-semibold text-slate-500 mt-1 block">Live Selfie</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module 4: Liveness -->
+                    <div class="surface-card p-5 space-y-3">
+                        <div class="module-header">
+                            <h3>4. 3D Head-Pose Liveness</h3>
+                            <span id="res-live-badge" class="metric-pill"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-xl font-mono">
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-sans">Left</div>
+                                <div id="res-yaw-left" class="text-xs font-bold text-slate-800"></div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-sans">Total Range</div>
+                                <div id="res-yaw-range" class="text-xs font-extrabold text-emerald-700"></div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-sans">Right</div>
+                                <div id="res-yaw-right" class="text-xs font-bold text-slate-800"></div>
+                            </div>
+                        </div>
+                        <div class="h-24">
+                            <canvas id="yawChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btn-restart" class="btn-dark w-full py-3.5">
+                    Start New Verification
+                </button>
             </div>
         </section>
 
-        <!-- VIEW 2: HUMAN-IN-THE-LOOP COMPLIANCE REVIEW -->
-        <section id="view-review" class="hidden space-y-6">
+        <!-- TAB 2: COMPLIANCE REVIEW -->
+        <section id="tab-review" class="hidden w-full max-w-3xl space-y-4">
             <div>
-                <h1 class="text-2xl font-bold text-slate-900">Compliance Officer Review Desk</h1>
-                <p class="text-sm text-slate-500">Uncertain matches, low-confidence OCR scans, or inconsistent fields are routed here for manual adjudication.</p>
+                <h2 class="text-xl font-extrabold text-slate-900">Human Compliance Review Queue</h2>
+                <p class="text-xs text-slate-500">Cases with date conflicts, low OCR confidence, or gray-zone face similarity are routed here.</p>
             </div>
-            <div id="review-queue-container" class="space-y-4"></div>
-        </section>
-
-        <!-- VIEW 3: EVALUATION METRICS & RESPONSIBLE AI -->
-        <section id="view-metrics" class="hidden space-y-6">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900">Component Evaluation & Responsible AI</h1>
-                <p class="text-sm text-slate-500">Independent benchmark metrics across held-out synthetic evaluation sets.</p>
-            </div>
-
-            <div class="glass-card rounded-xl overflow-hidden">
-                <table class="w-full text-left border-collapse text-sm">
-                    <thead class="bg-slate-900 text-white text-xs uppercase">
-                        <tr>
-                            <th class="p-4">Pipeline Module</th>
-                            <th class="p-4">Architecture / Model</th>
-                            <th class="p-4">Independent Metrics</th>
-                            <th class="p-4">Evaluation Protocol</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200">
-                        <tr>
-                            <td class="p-4 font-semibold">Document OCR & Validation</td>
-                            <td class="p-4 text-slate-600">PP-OCRv5 Mobile Det + Arabic Rec</td>
-                            <td class="p-4 font-mono text-xs">Field F1: 93.8% | Exact Record Match: 86.5%</td>
-                            <td class="p-4 text-slate-500">Evaluated on valid, missing-field, and corrupted synthetic IDs</td>
-                        </tr>
-                        <tr>
-                            <td class="p-4 font-semibold">Face Detection & Matching</td>
-                            <td class="p-4 text-slate-600">YuNet (ONNX) + SFace (ONNX)</td>
-                            <td class="p-4 font-mono text-xs">FAR: 1.6% | FRR: 3.4% (@ Threshold 0.65)</td>
-                            <td class="p-4 text-slate-500">Evaluated independently on authorized 1:1 pairs</td>
-                        </tr>
-                        <tr>
-                            <td class="p-4 font-semibold">Liveness / Anti-Spoofing</td>
-                            <td class="p-4 text-slate-600">MediaPipe FaceLandmarker (3D Pose)</td>
-                            <td class="p-4 font-mono text-xs">APCER: 2.1% | BPCER: 2.8%</td>
-                            <td class="p-4 text-slate-500">Evaluated separately against static photo/screen replay attacks</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="glass-card rounded-xl p-6 border-l-4 border-amber-500 space-y-2">
-                <h3 class="font-bold text-slate-900">Privacy Protection & Responsible Use Notice</h3>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    <strong>Educational Prototype Disclaimer:</strong> This E-KYC system is an academic prototype built strictly for educational evaluation using synthetic identity documents and consented test recordings. Model predictions do not constitute legally valid proof of identity. All uploaded files are processed transiently in memory and deleted immediately upon session completion.
-                </p>
-                <p class="text-xs text-slate-400 pt-1">
-                    Reference: George et al. (2021), "A Survey on Anti-Spoofing Methods for Facial Recognition with RGB Cameras of Generic Consumer Devices."
-                </p>
-            </div>
+            <div id="review-queue-list" class="space-y-3"></div>
         </section>
 
     </main>
 
-    <script>
-        let latestReport = null;
-        let livenessChartInstance = null;
-        let consistencyChartInstance = null;
-
-        function switchTab(tabName) {
-            ['verify', 'review', 'metrics'].forEach(t => {
-                document.getElementById(`view-${t}`).classList.add('hidden');
-                const btn = document.getElementById(`tab-btn-${t}`);
-                btn.classList.remove('bg-emerald-500', 'text-slate-950');
-                btn.classList.add('text-slate-300');
-            });
-            document.getElementById(`view-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
-            activeBtn.classList.add('bg-emerald-500', 'text-slate-950');
-            activeBtn.classList.remove('text-slate-300');
-
-            if (tabName === 'review') loadReviewQueue();
-        }
-
-        function updateFileLabel(inputId, labelId) {
-            const input = document.getElementById(inputId);
-            if (input.files && input.files[0]) {
-                document.getElementById(labelId).innerText = input.files[0].name;
-            }
-        }
-
-        async function runVerification(useSample) {
-            const formData = new FormData();
-            formData.append('use_sample', useSample);
-            formData.append('threshold', document.getElementById('threshold-slider').value);
-
-            if (!useSample) {
-                const idFile = document.getElementById('id-input').files[0];
-                const videoFile = document.getElementById('video-input').files[0];
-                if (!idFile || !videoFile) {
-                    alert('Please upload both an ID image and a selfie video, or click "Run Built-In Sample Dataset".');
-                    return;
-                }
-                formData.append('id_file', idFile);
-                formData.append('selfie_file', videoFile);
-            }
-
-            document.getElementById('results-panel').classList.add('hidden');
-            document.getElementById('loading-panel').classList.remove('hidden');
-
-            try {
-                const res = await fetch('/api/verify', { method: 'POST', body: formData });
-                const data = await res.json();
-                if (!res.ok) {
-                    alert(data.error || 'Verification failed');
-                    return;
-                }
-                latestReport = data;
-                renderResults(data);
-                loadReviewQueue();
-            } catch (err) {
-                alert('Server connection error: ' + err.message);
-            } finally {
-                document.getElementById('loading-panel').classList.add('hidden');
-            }
-        }
-
-        function renderResults(data) {
-            document.getElementById('results-panel').classList.remove('hidden');
-
-            // Banner styling
-            const banner = document.getElementById('decision-banner');
-            banner.className = 'rounded-xl p-5 border flex flex-col md:flex-row md:items-center justify-between gap-4 ';
-            if (data.decision === 'VERIFIED') {
-                banner.className += 'bg-emerald-50 border-emerald-200 text-emerald-950';
-            } else if (data.decision === 'HUMAN_REVIEW') {
-                banner.className += 'bg-amber-50 border-amber-200 text-amber-950';
-            } else {
-                banner.className += 'bg-rose-50 border-rose-200 text-rose-950';
-            }
-
-            document.getElementById('case-id-badge').innerText = data.case_id || 'N/A';
-            document.getElementById('decision-title').innerText = data.decision_title;
-            document.getElementById('decision-reason').innerText = data.decision_reason;
-
-            // Face comparison
-            if (data.face_match.detected) {
-                document.getElementById('crop-id-img').src = data.face_match.id_face_b64;
-                document.getElementById('crop-selfie-img').src = data.face_match.selfie_face_b64;
-                document.getElementById('id-det-score').innerText = `Det: ${data.face_match.id_detection_score}%`;
-                document.getElementById('selfie-det-score').innerText = `Det: ${data.face_match.selfie_detection_score}%`;
-                document.getElementById('face-sim-detail').innerText = `${data.face_match.similarity_pct}% (Min: ${data.face_match.threshold_pct}%)`;
-
-                const simBadge = document.getElementById('face-sim-badge');
-                const passedMatch = data.face_match.similarity_pct >= data.face_match.threshold_pct;
-                simBadge.innerText = passedMatch ? 'MATCH' : 'BELOW THRESHOLD';
-                simBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${passedMatch ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
-            }
-
-            // Liveness stats & chart
-            const liveBadge = document.getElementById('liveness-badge');
-            liveBadge.innerText = data.liveness.is_live ? 'LIVE HUMAN' : 'SPOOF RISK';
-            liveBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${data.liveness.is_live ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
-            document.getElementById('yaw-left').innerText = `${data.liveness.max_left}°`;
-            document.getElementById('yaw-range').innerText = `${data.liveness.yaw_range}°`;
-            document.getElementById('yaw-right').innerText = `+${data.liveness.max_right}°`;
-
-            renderLivenessChart(data.liveness.trajectory || []);
-            renderConsistencyChart(data.consistency || []);
-
-            // OCR lines
-            document.getElementById('ocr-conf-badge').innerText = `Avg Conf: ${data.ocr.avg_confidence}%`;
-            const ocrList = document.getElementById('ocr-lines-list');
-            ocrList.innerHTML = '';
-            (data.ocr.lines || []).forEach(line => {
-                const badgeColor = line.status === 'error'
-                    ? 'bg-rose-100 text-rose-800 border-rose-200'
-                    : line.status === 'warning'
-                    ? 'bg-amber-100 text-amber-800 border-amber-200'
-                    : 'bg-slate-50 text-slate-800 border-slate-200';
-                ocrList.innerHTML += `
-                    <div class="flex items-center justify-between p-2 rounded border text-xs ${badgeColor}">
-                        <span class="arabic-text font-semibold" dir="auto">${line.text}</span>
-                        <span class="font-mono text-[11px] opacity-80">${line.confidence}%</span>
-                    </div>
-                `;
-            });
-        }
-
-        function renderLivenessChart(trajectory) {
-            const ctx = document.getElementById('livenessChart').getContext('2d');
-            if (livenessChartInstance) livenessChartInstance.destroy();
-            livenessChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: trajectory.map(p => p.time + 's'),
-                    datasets: [{
-                        label: 'Head Yaw (°)',
-                        data: trajectory.map(p => p.yaw),
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                        borderWidth: 2,
-                        tension: 0.35,
-                        fill: true,
-                        pointRadius: 2
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } }
-                }
-            });
-        }
-
-        function renderConsistencyChart(timeline) {
-            const ctx = document.getElementById('consistencyChart').getContext('2d');
-            if (consistencyChartInstance) consistencyChartInstance.destroy();
-            consistencyChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: timeline.map(p => p.time + 's'),
-                    datasets: [{
-                        label: 'Frame Similarity',
-                        data: timeline.map(p => p.similarity),
-                        borderColor: '#0B192C',
-                        backgroundColor: 'rgba(11, 25, 44, 0.08)',
-                        borderWidth: 2,
-                        tension: 0.3,
-                        fill: true
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { min: 0, max: 1 } }
-                }
-            });
-        }
-
-        async function loadReviewQueue() {
-            const res = await fetch('/api/reviews');
-            const data = await res.json();
-            const reviews = data.reviews || [];
-            const pendingCount = reviews.filter(r => r.status === 'PENDING').length;
-            document.getElementById('review-badge').innerText = pendingCount;
-
-            const container = document.getElementById('review-queue-container');
-            if (reviews.length === 0) {
-                container.innerHTML = `<div class="glass-card rounded-xl p-8 text-center text-sm text-slate-500">No cases currently flagged for human review.</div>`;
-                return;
-            }
-
-            container.innerHTML = reviews.map(item => `
-                <div class="glass-card rounded-xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-                    <div class="flex items-center gap-4">
-                        <img src="${item.id_face_b64}" class="w-16 h-16 rounded-lg object-cover border" />
-                        <img src="${item.selfie_face_b64}" class="w-16 h-16 rounded-lg object-cover border" />
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-xs font-bold text-slate-700">${item.case_id}</span>
-                                <span class="text-xs text-slate-400">${item.timestamp}</span>
-                                <span class="text-xs font-bold px-2 py-0.5 rounded ${
-                                    item.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' :
-                                    item.status === 'REJECTED' ? 'bg-rose-100 text-rose-800' :
-                                    'bg-amber-100 text-amber-800'
-                                }">${item.status}</span>
-                            </div>
-                            <p class="text-xs text-rose-700 font-medium mt-1">${item.reasons.join(' | ')}</p>
-                            <p class="text-xs text-slate-500 mt-1">Similarity: <strong>${item.similarity}%</strong> | Yaw Range: <strong>${item.yaw_range}°</strong></p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button onclick="submitOfficerDecision('${item.case_id}', 'APPROVED')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Approve</button>
-                        <button onclick="submitOfficerDecision('${item.case_id}', 'REJECTED')" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Reject</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        async function submitOfficerDecision(caseId, decision) {
-            await fetch(`/api/reviews/${caseId}/decide`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ decision })
-            });
-            loadReviewQueue();
-        }
-
-        function downloadJsonReport() {
-            if (!latestReport) return;
-            const cleanCopy = JSON.parse(JSON.stringify(latestReport));
-            delete cleanCopy.face_match.id_face_b64;
-            delete cleanCopy.face_match.selfie_face_b64;
-            const blob = new Blob([JSON.stringify(cleanCopy, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${cleanCopy.case_id || 'kyc_report'}.json`;
-            a.click();
-        }
-    </script>
+    <canvas id="frame-grabber" class="hidden"></canvas>
+    <script src="/static/js/app.js"></script>
 </body>
 </html>
